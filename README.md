@@ -41,3 +41,5 @@ python -m unittest discover -s tests -v
 Tested in Linux with generated synthetic folders and a binary Unicode Shell Link fixture: reference boundaries, nested target exclusion, JSON paths, links, UTF-16, scan limits, cancellation, progress, CLI, and malformed shortcut parsing. Native Windows/Tk GUI behavior has not been validated in a real Windows session yet.
 
 MIT license.
+
+**Windows UI QA:** native Tk 9.0 window creation and hidden geometry checks passed after a layout adjustment (868×783 → 868×659 natural requested size). Visible layout has not yet been inspected.
