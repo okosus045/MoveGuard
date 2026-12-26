@@ -1,45 +1,23 @@
-# MoveGuard
-
-**Preview 0.1.0** — [Download the complete source tree (ZIP)](MoveGuard-0.1.0-source.zip). Extract the archive before running the instructions below. The package includes tests and all nested files.
-
-
-**Know what might break before moving or deleting a folder.** MoveGuard performs a bounded, local, read-only reference scan. It lists evidence from other folders pointing at your chosen target, without executing scripts or opening shortcuts.
+# MoveGuard 0.2.0
+Native Rust migration of local static reference evidence before moving/deleting a folder. Read-only; no Python, shortcut activation, script execution, file changes or network.
 
 [Русский README](README.ru.md)
 
-## Run
+    cargo build --release --features gui
+    cargo run --features gui -- --gui
+    cargo run -- ./Assets --scope ./Projects --scope ./Desktop
+    cargo run -- ./Assets --scope ./Projects --json
+    cargo run -- ./Assets --scope ./Projects --include-local-paths --output report.json
+    cargo test --all-features --locked
 
-Requires Python 3.10+; no third-party packages. Tkinter is needed only for the optional native UI.
+Run moveguard.exe --gui after Windows release build. Native egui window accepts explicit target and local scan roots (one path per line), cancellable worker, progress, filterable evidence and exclusive new-file JSON export. Default report uses scope-N relative sources and paths relative to target; no absolute root names. Explicit include-local-paths reveals local paths (recognized sensitive components still masked). Review all report paths before sharing.
 
-```powershell
-python -m moveguard --gui
-python -m moveguard "D:\\Assets" --scope "D:\\Projects" --scope "C:\\Example\\Desktop"
-python -m moveguard "D:\\Assets" --scope "D:\\" --json
-```
+Evidence: local symbolic link or reparse destination metadata when retrievable, Windows Shell Link local LinkInfo/relative/working directory/icon records, bounded UTF-8/UTF-16 text, JSON string values, quoted/bare/assignment static paths. Shell links parsed as bytes, no COM or executable activation. Relative paths interpreted from containing file, local file URLs only; nonlocal URI/UNC/environment/dynamic paths are ignored. Lexical normalization, not dereferencing referenced destinations. Target subtree excluded. Common dependency/cache and sensitive filename/directory patterns skipped before content reads. Some ordinary relative names may still be private.
 
-On Linux/macOS, substitute local paths. The native GUI offers folder pickers, a cancellable background scan, live progress, a filterable evidence table, copyable paths, and an explicit JSON export. On Windows with Python/Tkinter associated with .pyw, double-click launch.pyw. Select only directories you are comfortable scanning. Run from this repository's directory. Nothing is relocated, deleted, uploaded, or altered.
+Defaults: 50,000 unique directory entries, 1 MiB per file, 128 MiB attempted text/binary shortcut reads, 20,000 retained findings; CLI entry/per-file limit adjustable within caps 1,000,000 entries/16 MiB. Depth 64, at most 32 roots. Hardlinks, offline placeholders and nonregular files are not content-read; links not traversed. Windows UNC refused; metadata checked before/after. Truncated/cancelled/unsupported results may be incomplete. No root outside explicit scopes is scanned. Output is exclusively created; a failed write may leave a new partial report.
 
-## Evidence
+Static references can be examples or comments. No match does not prove a move or deletion safe. Registry, services, tasks, runtime paths, open handles, dynamic references, unsupported binary formats and shortcut structures are not comprehensively audited. No guarantee against concurrent hostile directory changes; keep backups and use stable trusted local folders. CLI exit 0 for produced report, 2 input/error. MIT.
 
-- Local symbolic links and Windows reparse points where their destination can be retrieved.
-- Windows Shell Link (.lnk) local path, relative target, working directory and icon path from supported binary records. No activation.
-- Absolute and path-like relative references in selected text/source/project configuration formats (including JSON, CMake, Visual Studio, Gradle and Godot).
-- The report lists each evidence source, matched target, type and line number where available. Print JSON for integration.
+**Native 0.2.0 migration**: the prior Python 0.1.0 implementation remains available for rollback. The new build does not use Python at runtime. Windows runtime and visual GUI testing remain unverified.
 
-The scan skips the target subtree (its internal files travel together), common dependency/cache directories, common secret filenames, nonregular files, oversized files (default 1 MiB) and directory entries beyond 50,000. It does not recursively follow symbolic links/reparse points. It reads files only from explicitly selected roots. Report contents include local paths, so review them before sharing.
-
-### Limitations
-
-This is **evidence, not a proof of safety**. A plain-text match might be an example or comment, not an actual runtime dependency. A move can affect references the scan cannot see. No match does not mean safe to delete. Binary project formats, registry, services, scheduled tasks, open handles, network paths, env-variable and dynamically constructed paths, scripts' custom resolution rules, and unsupported shortcut structures are not exhaustively audited. Relative paths are interpreted from the containing file, not a running application's working directory. Some encodings besides UTF-8/UTF-16 are unsupported. No elevated permissions or network access are requested; denied and unreadable files cannot be checked. External paths may change between the scan and any action, so do not scan untrusted changing trees and always keep a backup.
-
-## Tests
-
-```sh
-python -m unittest discover -s tests -v
-```
-
-Tested in Linux with generated synthetic folders and a binary Unicode Shell Link fixture: reference boundaries, nested target exclusion, JSON paths, links, UTF-16, scan limits, cancellation, progress, CLI, and malformed shortcut parsing. Native Windows/Tk GUI behavior has not been validated in a real Windows session yet.
-
-MIT license.
-
-**Windows UI QA:** native Tk 9.0 window creation and hidden geometry checks passed after a layout adjustment (868×783 → 868×659 natural requested size). Visible layout has not yet been inspected.
+[Native 0.2.0 source archive](MoveGuard-0.2.0-native-source.zip)
