@@ -108,7 +108,7 @@ class MoveGuardWindow:
 
         table_frame = ttk.Frame(main)
         table_frame.pack(fill="both", expand=True)
-        self.table = ttk.Treeview(table_frame, show="headings", columns=("kind", "source", "target"), selectmode="browse")
+        self.table = ttk.Treeview(table_frame, height=6, show="headings", columns=("kind", "source", "target"), selectmode="browse")
         for key, title, width in [("kind", "Kind", 145), ("source", "Source", 340), ("target", "Referenced path", 320)]:
             self.table.heading(key, text=title)
             self.table.column(key, width=width, minwidth=85, anchor="w", stretch=(key != "kind"))
